@@ -13,7 +13,7 @@ export async function getStaticPaths() {
   }
 
   const posts = await getCollection("posts").then(p =>
-    p.filter(({ data }) => !data.draft && !data.ogImage)
+    p.filter(({ data }) => !data.draft && !data.ogImage),
   );
 
   return posts.map(post => ({
@@ -36,12 +36,8 @@ export const GET: APIRoute = async ({ props, url }) => {
   }
 
   const [regularData, boldData] = await Promise.all([
-    fetch(experimental_getFontFileURL(regularFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
-    fetch(experimental_getFontFileURL(boldFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
+    fetch(experimental_getFontFileURL(regularFontPath, url)).then(res => res.arrayBuffer()),
+    fetch(experimental_getFontFileURL(boldFontPath, url)).then(res => res.arrayBuffer()),
   ]);
 
   const svg = await satori(
@@ -185,7 +181,7 @@ export const GET: APIRoute = async ({ props, url }) => {
           style: "normal",
         },
       ],
-    }
+    },
   );
 
   const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();

@@ -1,12 +1,9 @@
-import {
-  defineConfig,
-  envField,
-  fontProviders,
-  svgoOptimizer,
-} from "astro/config";
+import { defineConfig, envField, fontProviders, svgoOptimizer } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import vue from "@astrojs/vue";
+import vercel from "@astrojs/vercel";
 import { unified } from "@astrojs/markdown-remark";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
@@ -20,12 +17,13 @@ import config from "./astro-paper.config";
 
 export default defineConfig({
   site: config.site.url,
+  adapter: vercel(),
   integrations: [
     mdx(),
     sitemap({
-      filter: page =>
-        config.features?.showArchives !== false || !page.endsWith("/archives/"),
+      filter: page => config.features?.showArchives !== false || !page.endsWith("/archives/"),
     }),
+    vue(),
   ],
   i18n: {
     locales: ["en"],
@@ -36,10 +34,7 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [
-        remarkToc,
-        [remarkCollapse, { test: "Table of contents" }],
-      ],
+      remarkPlugins: [remarkToc, [remarkCollapse, { test: "Table of contents" }]],
     }),
     shikiConfig: {
       themes: { light: "min-light", dark: "night-owl" },
@@ -73,6 +68,18 @@ export default defineConfig({
         access: "public",
         context: "client",
         optional: true,
+      }),
+      // Server-only secret: never exposed to the client bundle.
+      ANTHROPIC_API_KEY: envField.string({
+        access: "secret",
+        context: "server",
+        optional: true,
+      }),
+      ANTHROPIC_MODEL: envField.string({
+        access: "secret",
+        context: "server",
+        optional: true,
+        default: "claude-sonnet-4-5",
       }),
     },
   },

@@ -1,3 +1,34 @@
+# Supply-chain defaults — the install-time half of the quality pipeline.
+# These settings harden `pnpm install` against the 2025–2026 wave of npm
+# attacks (malicious postinstall scripts, published-then-pulled packages,
+# git/tarball dependency confusion). See https://pnpm.io/supply-chain-security
+
+# Refuse to resolve a published version until it is at least one day old.
+# Most compromised packages are detected and unpublished within hours, so a
+# 24h delay covers the common published-and-pulled incidents.
+minimumReleaseAge: 1440
+
+# This repo intentionally tracks the framework packages at head (Astro, the
+# Vercel adapter, VoidZero's Vite+), which are often consumed within hours of
+# release. Exempt those first-party scopes so the delay doesn't block our own
+# installs — the 24h window still guards the third-party long tail.
+minimumReleaseAgeExclude:
+  - "astro"
+  - "@astrojs/*"
+  - "@vercel/*"
+  - "vite-plus"
+  - "@voidzero-dev/*"
+
+# Refuse transitive dependencies pinned to git repos or tarball URLs — a
+# common path for typo-squatting and dependency confusion.
+blockExoticSubdeps: true
+
+# Pin exact versions on `pnpm add` so the lockfile is the single source of truth.
+savePrefix: ""
+
+# Lifecycle scripts are blocked by default. Only these packages may run their
+# build/postinstall scripts.
 allowBuilds:
   esbuild: true
   sharp: true
+  msw: true

@@ -3,10 +3,14 @@
 
 # Except these files & folders
 !/src
+!/test
 !/public
 !/.github
 !tsconfig.json
 !astro.config.ts
+!vite.config.ts
+!playwright.config.ts
+!knip.ts
 !package.json
 !.prettierrc
 !eslint.config.js

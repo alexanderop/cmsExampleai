@@ -33,6 +33,21 @@ validation + graceful fallback), not building a production CMS.
 | Playground route | `/cms` | Default; simple |
 | Tests | One small vitest on `schema.ts` | Guards the core contract; rest of repo stays test-light |
 
+## Layout
+
+The `/cms` page is a chat-style workspace (v0/bolt-style), chosen during review:
+
+- The site header/footer stay. The generated **blog post renders in a centered
+  reading column** in the main area.
+- A **collapsible chat drawer docks on the right** (sticky, full-height, scrolls
+  internally) holding the conversation log + prompt input + Generate/Stop.
+- A toggle opens/closes the drawer. **Closed → the post takes full reading width**
+  (looks like a normal post) and a floating "💬 Chat" button appears. **Open →**
+  the drawer docks right and the post reflows into the remaining space (push, not
+  overlay) on desktop; on mobile it's a fixed overlay with a backdrop.
+- The chat log records each prompt as a user bubble and each generation as an
+  "⚙ Generated N blocks" assistant reply; conversation persists across open/close.
+
 ## Architecture overview
 
 - The blog stays **100% static** except for two opted-in routes:
@@ -132,10 +147,8 @@ default.
 
 ## Testing
 
-- `astro check` remains the type-correctness gate (already part of `pnpm build`).
-- Add **one small vitest** on `schema.ts`: a valid sample post parses; an unknown
-  block type / malformed block falls back rather than throwing. This contract is
-  the heart of the system.
+- No automated tests (per user direction). `astro check` remains the
+  type-correctness gate (already part of `pnpm build`).
 - Verify the live streaming flow in a real browser with `agent-browser`.
 
 ## Out of scope (YAGNI)

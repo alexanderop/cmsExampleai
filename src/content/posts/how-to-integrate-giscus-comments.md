@@ -118,14 +118,10 @@ interface CommentsProps {
   darkTheme?: Theme;
 }
 
-export default function Comments({
-  lightTheme = "light",
-  darkTheme = "dark",
-}: CommentsProps) {
+export default function Comments({ lightTheme = "light", darkTheme = "dark" }: CommentsProps) {
   const [theme, setTheme] = useState(() => {
     const currentTheme = localStorage.getItem("theme");
-    const browserTheme = window.matchMedia("(prefers-color-scheme: dark)")
-      .matches
+    const browserTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
       ? "dark"
       : "light";
 
